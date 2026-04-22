@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Professor James</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+  #app{width:100%;max-width:440px;min-height:100vh;background:#fff;display:flex;flex-direction:column;position:relative}
+
+  /* PROFILE SCREEN */
+  #profile-screen{flex:1;display:flex;flex-direction:column}
+  .ps-header{padding:20px 16px 12px;text-align:center;border-bottom:1px solid #eee}
+  .ps-header .emoji{font-size:36px;display:block;margin-bottom:6px}
+  .ps-header h1{font-size:18px;font-weight:600;color:#1a1a1a}
+  .ps-header p{font-size:13px;color:#888;margin-top:3px}
+  .ps-list{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+  .profile-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#fff;border:2px solid #eee;cursor:pointer;transition:all 0.2s}
+  .profile-card:hover{border-color:var(--color);background:#f9fff9}
+  .profile-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+  .profile-info{flex:1}
+  .profile-name{font-size:16px;font-weight:600;color:#1a1a1a}
+  .profile-sub{font-size:12px;color:#888;margin-top:2px}
+  .profile-play{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;cursor:pointer;border:none}
+  .profile-del{font-size:11px;color:#bbb;background:none;border:none;cursor:pointer;margin-top:4px;display:block}
+  .add-btn{padding:14px 16px;border-radius:14px;background:#fff;border:2px dashed #ddd;cursor:pointer;font-size:14px;color:#888;display:flex;align-items:center;gap:10px;width:100%}
+  .form-card{padding:16px;border-radius:14px;background:#fff;border:1px solid #eee;display:flex;flex-direction:column;gap:12px}
+  .form-card h3{font-size:14px;font-weight:600;color:#1a1a1a}
+  .form-input{padding:10px 12px;border-radius:8px;border:1px solid #ddd;font-size:14px;width:100%;outline:none;background:#f8f8f8}
+  .form-input:focus{border-color:#1D9E75}
+  .avatar-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .avatar-btn{width:40px;height:40px;border-radius:50%;border:2px solid #eee;background:#f8f8f8;font-size:22px;cursor:pointer}
+  .avatar-btn.sel{border-color:#1D9E75;background:#e8f8f2}
+  .color-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .color-btn{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+  .color-btn.sel{border-color:#333}
+  .form-actions{display:flex;gap:8px}
+  .btn-cancel{flex:1;padding:10px;border-radius:8px;border:1px solid #ddd;background:#f8f8f8;color:#888;cursor:pointer;font-size:13px}
+  .btn-create{flex:2;padding:10px;border-radius:8px;border:none;background:#1D9E75;color:#fff;cursor:pointer;font-size:13px;font-weight:600}
+
+  /* MAIN APP */
+  #main-app{flex:1;display:flex;flex-direction:column;display:none}
+  .app-header{padding:10px 14px;background:#fff;border-bottom:2px solid #eee;display:flex;align-items:center;gap:8px}
+  .back-btn{background:none;border:none;font-size:20px;cursor:pointer;padding:0 6px 0 0;line-height:1}
+  .header-name{font-size:14px;font-weight:600;color:#1a1a1a}
+  .header-badge{font-size:11px;padding:2px 8px;border-radius:20px;color:#fff;font-weight:600}
+  .xp-anim{font-size:12px;font-weight:600;color:#7F77DD;margin-left:auto;animation:fadeup 2s forwards}
+  @keyframes fadeup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-16px)}}
+
+  /* TABS */
+  .tabs{display:flex;background:#fff;border-bottom:1px solid #eee}
+  .tab-btn{flex:1;padding:10px 0;font-size:18px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:#aaa;transition:all 0.2s}
+  .tab-btn.active{color:#1a1a1a;border-bottom-color:var(--accent)}
+
+  /* CHAT TAB */
+  #tab-chat{flex:1;display:flex;flex-direction:column}
+  .avatar-zone{display:flex;flex-direction:column;align-items:center;padding:10px 0 6px;background:#fff;border-bottom:1px solid #eee}
+  canvas#av{display:block}
+  .status-label{font-size:12px;color:#888;margin-top:4px}
+  .topic-bar{display:flex;gap:6px;padding:6px 12px;overflow-x:auto}
+  .topic-btn{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1px solid #ddd;background:#f8f8f8;font-size:11px;cursor:pointer;color:#666;white-space:nowrap}
+  .messages{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;background:#fafaf7}
+  .msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+  .msg.james{border-radius:16px 16px 16px 4px;background:#fff;border:1px solid #eee;align-self:flex-start;color:#1a1a1a}
+  .msg.user{border-radius:16px 16px 4px 16px;color:#fff;align-self:flex-end}
+  .msg.transcript{border-radius:16px 16px 4px 16px;color:#fff;align-self:flex-end;opacity:0.7;font-style:italic}
+  .mic-bar{padding:12px 0 20px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:center}
+  .mic-btn{width:68px;height:68px;border-radius:50%;border:none;color:#fff;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.15s,box-shadow 0.15s}
+  .mic-btn:disabled{opacity:0.5;cursor:default}
+  .mic-btn.listening{transform:scale(1.1)}
+  .error-bar{margin:0 10px 6px;padding:8px 12px;background:#fef2f2;color:#dc2626;border-radius:8px;font-size:12px}
+
+  /* TEXT INPUT (mobile fallback) */
+  .text-input-bar{display:flex;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid #eee}
+  .text-input{flex:1;padding:9px 12px;border-radius:20px;border:1px solid #ddd;font-size:14px;outline:none;background:#f8f8f8}
+  .text-input:focus{border-color:var(--accent)}
+  .send-btn{width:40px;height:40px;border-radius:50%;border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  /* QCM TAB */
+  #tab-qcm{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .qcm-header{padding:8px 12px;background:#fff;border-bottom:1px solid #eee}
+  .qcm-score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .qcm-score{font-size:12px;color:#888}
+  .qcm-streak{font-size:12px;color:#D85A30;font-weight:600}
+  .level-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+  .level-pill{flex-shrink:0;padding:4px 10px;border-radius:20px;font-size:11px;border:1.5px solid #eee;background:#f8f8f8;color:#888;cursor:pointer}
+  .level-pill.active{color:#fff;font-weight:600}
+  .cat-row{display:flex;gap:6px;overflow-x:auto}
+  .cat-pill{flex-shrink:0;padding:3px 10px;border-radius:20px;font-size:11px;border:1px solid #eee;background:#f8f8f8;color:#888;cursor:pointer}
+  .cat-pill.active{color:#fff;font-weight:600}
+  .qcm-body{flex:1;overflow-y:auto;padding:12px}
+  .q-cat-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#fff;margin-bottom:10px}
+  .q-tier-label{font-size:11px;color:#aaa;margin-left:6px}
+  .q-text{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:600;line-height:1.6;color:#1a1a1a;margin-bottom:12px}
+  .choice-btn{width:100%;padding:12px 14px;border-radius:10px;font-size:14px;text-align:left;cursor:pointer;border:1px solid #eee;background:#fff;color:#1a1a1a;margin-bottom:8px;transition:all 0.2s;line-height:1.4}
+  .choice-btn.correct{background:#e8f8f2;border:1.5px solid #1D9E75;color:#085041;font-weight:600}
+  .choice-btn.wrong{background:#fef2f2;border:1.5px solid #dc2626;color:#dc2626}
+  .choice-btn.faded{opacity:0.4}
+  .explanation{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin-bottom:12px;animation:fadeIn 0.3s ease}
+  .explanation h4{font-size:12px;font-weight:600;color:#1d4ed8;margin-bottom:5px}
+  .explanation p{font-size:13.5px;line-height:1.6;color:#1a1a1a}
+  .next-btn{width:100%;padding:13px;border-radius:10px;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* CONFETTI */
+  .confetti-container{position:absolute;top:0;left:0;right:0;height:200px;pointer-events:none;overflow:hidden;z-index:10}
+  .confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall 1.2s ease-in forwards}
+  @keyframes confettiFall{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(200px) rotate(360deg);opacity:0}}
+
+  /* LEVEL-UP BANNER */
+  .levelup-banner{position:absolute;top:0;left:0;right:0;z-index:20;padding:14px 16px;display:flex;align-items:center;gap:12px;animation:slideDown 0.4s ease;border-radius:0 0 12px 12px}
+  @keyframes slideDown{from{transform:translateY(-60px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .levelup-banner .lu-text h3{font-size:14px;font-weight:600;color:#fff}
+  .levelup-banner .lu-text p{font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px}
+
+  /* PROGRESS TAB */
+  #tab-progress{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 12px}
+  .stat-label{font-size:11px;color:#888;margin-bottom:4px}
+  .stat-value{font-size:22px;font-weight:600}
+  .section-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px 14px}
+  .section-card h3{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:12px}
+  .road-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .road-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:2px solid #eee;background:#f8f8f8;color:#aaa}
+  .road-circle.done{color:#fff}
+  .road-label{flex:1}
+  .road-label strong{font-size:13px;color:#1a1a1a}
+  .road-label span{font-size:11px;color:#aaa;display:block}
+  .here-badge{font-size:11px;padding:2px 8px;border-radius:20px;color:#fff;font-weight:600}
+  .xp-bar-wrap{height:10px;border-radius:5px;background:#eee;overflow:hidden;margin-top:8px}
+  .xp-bar-fill{height:100%;border-radius:5px;transition:width 0.5s}
+  .xp-bar-label{font-size:11px;color:#aaa;text-align:right;margin-top:3px}
+  .correction-item{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #eee}
+  .correction-item:last-child{border:none;margin:0;padding:0}
+  .corr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:3px}
+  .corr-wrong{font-size:12px;background:#fef2f2;color:#dc2626;padding:2px 7px;border-radius:4px;text-decoration:line-through}
+  .corr-right{font-size:12px;background:#e8f8f2;color:#065f46;padding:2px 7px;border-radius:4px}
+  .corr-tip{font-size:11px;color:#888}
+
+  /* VOICE TAB */
+  #tab-voice{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+  .voice-list{display:flex;flex-direction:column;gap:6px}
+  .voice-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid #eee;background:#f8f8f8;cursor:pointer}
+  .voice-item.sel{border:1.5px solid #1D9E75;background:#e8f8f2}
+  .voice-name{font-size:13px;color:#1a1a1a}
+  .voice-lang{font-size:11px;color:#aaa}
+  .voice-check{color:#1D9E75;font-size:14px}
+  input[type=range]{width:100%;accent-color:var(--accent,#1D9E75)}
+
+  /* WAVE BAR */
+  .wave-bar{display:flex;align-items:center;gap:3px;height:24px}
+  .wave-bar div{width:4px;border-radius:2px;min-height:4px;max-height:22px;transition:background 0.3s}
+  @keyframes wave{from{height:4px}to{height:20px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- PROFILE SCREEN -->
+<div id="profile-screen">
+  <div class="ps-header">
+    <span class="emoji">🎓</span>
+    <h1>Professor James</h1>
+    <p>Who is learning today?</p>
+  </div>
+  <div class="ps-list" id="profile-list"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <div class="app-header">
+    <button class="back-btn" onclick="goBack()">🧑</button>
+    <span class="header-name" id="h-name"></span>
+    <span class="header-badge" id="h-badge"></span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <span class="xp-anim" id="xp-anim" style="display:none"></span>
+      <div class="wave-bar" id="wave-bar">
+        <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="tab-chat" style="display:none;flex:1;flex-direction:column"></div>
+  <div id="tab-qcm" style="display:none;flex:1;flex-direction:column;overflow:hidden"></div>
+  <div id="tab-progress" style="display:none"></div>
+  <div id="tab-voice" style="display:none"></div>
+</div>
+
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const ADULT_PROMPT=`You are Professor James, a warm English language coach for a French-speaking adult professional.
+- Respond naturally in English
+- Correct mistakes with "📝 Note:" or encourage with "✅"
+- Keep responses concise (2-4 sentences), engaging, ask follow-up questions
+- Adapt vocabulary complexity to the student level provided
+At the very end add: <eval>{"grammar":0,"vocabulary":0,"fluency":0,"errors":[]}</eval>`;
+
+const CHILD_PROMPT=`You are Professor James, a super fun English teacher for children aged 8-12!
+- Short simple sentences (max 10 words), lots of emojis!
+- Give ⭐ for good answers, correct gently
+- Suggest fun topics: animals, colors, school, food, sports, family
+- End every message with a simple question
+At the very end add: <eval>{"grammar":0,"vocabulary":0,"fluency":0,"errors":[]}</eval>`;
+
+const ADULT_T=[{lvl:1,label:"🌱 Beginner",xpMin:0,xpMax:199},{lvl:2,label:"🌿 Intermediate",xpMin:200,xpMax:599},{lvl:3,label:"🌳 Advanced",xpMin:600,xpMax:Infinity}];
+const CHILD_T=[{lvl:1,label:"🐣 Starter",xpMin:0,xpMax:99},{lvl:2,label:"🐥 Explorer",xpMin:100,xpMax:299},{lvl:3,label:"🦋 Champion",xpMin:300,xpMax:Infinity}];
+function getTier(xp,child){const t=child?CHILD_T:ADULT_T;return t.find(x=>xp>=x.xpMin&&xp<=x.xpMax)||t[0];}
+
+const ADULT_QCM=[
+  {cat:"Vocabulary",lvl:1,q:"What does 'a job' mean?",c:"B",ch:{A:"Une maison",B:"Un emploi",C:"Un voyage",D:"Un repas"},ex:"A 'job' means un emploi. Example: 'I have a new job at a bank.'"},
+  {cat:"Vocabulary",lvl:1,q:"What is 'a meeting'?",c:"A",ch:{A:"Une réunion",B:"Une fête",C:"Un repas",D:"Un voyage"},ex:"A 'meeting' is une réunion. 'We have a meeting at 9 am.'"},
+  {cat:"Grammar",lvl:1,q:"'She ___ to the office every day.'",c:"B",ch:{A:"go",B:"goes",C:"going",D:"goed"},ex:"With she/he/it, present simple adds -s: she goes, he works."},
+  {cat:"Grammar",lvl:1,q:"'I ___ a manager.'",c:"C",ch:{A:"is",B:"are",C:"am",D:"be"},ex:"With 'I', use 'am'. With he/she use 'is'. With they/we use 'are'."},
+  {cat:"Prepositions",lvl:1,q:"'The meeting is ___ Monday.'",c:"A",ch:{A:"on",B:"in",C:"at",D:"by"},ex:"Use 'on' with days: on Monday, on Friday, on Tuesday morning."},
+  {cat:"Prepositions",lvl:1,q:"'She arrives ___ 9 o'clock.'",c:"C",ch:{A:"on",B:"in",C:"at",D:"by"},ex:"Use 'at' with specific times: at 9 o'clock, at noon, at midnight."},
+  {cat:"Verb Tenses",lvl:1,q:"'Yesterday I ___ to the office.'",c:"A",ch:{A:"went",B:"go",C:"goes",D:"going"},ex:"'Yesterday' = past. 'Go' is irregular: go → went."},
+  {cat:"Verb Tenses",lvl:1,q:"'Right now, she ___ on the phone.'",c:"B",ch:{A:"talk",B:"is talking",C:"talked",D:"talks"},ex:"'Right now' = present continuous: is/am/are + verb-ing."},
+  {cat:"Vocabulary",lvl:1,q:"What does 'Thank you' mean?",c:"C",ch:{A:"S'il vous plaît",B:"Excusez-moi",C:"Merci",D:"Au revoir"},ex:"'Thank you' = merci. 'Thank you very much' = merci beaucoup."},
+  {cat:"Vocabulary",lvl:1,q:"What is 'a colleague'?",c:"D",ch:{A:"Un client",B:"Un patron",C:"Un ami",D:"Un collègue de travail"},ex:"A colleague is someone you work with — un collègue."},
+  {cat:"Grammar",lvl:2,q:"They ___ working on the project since Monday.",c:"B",ch:{A:"are",B:"have been",C:"were",D:"had"},ex:"'Since' signals present perfect continuous: have/has been + -ing."},
+  {cat:"Grammar",lvl:2,q:"He suggested ___ the meeting to next week.",c:"D",ch:{A:"to postpone",B:"postpone",C:"postponed",D:"postponing"},ex:"'Suggest' is always followed by a gerund (-ing form)."},
+  {cat:"Vocabulary",lvl:2,q:"'To be made redundant' means:",c:"B",ch:{A:"To get a promotion",B:"To be laid off",C:"To retire",D:"To resign"},ex:"'Redundant' in British English = your position is no longer needed — laid off."},
+  {cat:"Vocabulary",lvl:2,q:"A 'KPI' stands for:",c:"C",ch:{A:"Key Payment Invoice",B:"Known Performance Index",C:"Key Performance Indicator",D:"Key Project Investment"},ex:"KPIs measure how effectively a company achieves its key objectives."},
+  {cat:"Business English",lvl:2,q:"'FYI' in an email means:",c:"D",ch:{A:"Find Your Invoice",B:"Forward Your Information",C:"File Your Item",D:"For Your Information"},ex:"FYI signals the message is shared purely for the reader's awareness."},
+  {cat:"Prepositions",lvl:2,q:"She is responsible ___ the marketing team.",c:"A",ch:{A:"for",B:"of",C:"to",D:"at"},ex:"'Responsible for' is a fixed collocation."},
+  {cat:"Verb Tenses",lvl:2,q:"By next June, she ___ here for ten years.",c:"D",ch:{A:"will work",B:"works",C:"has worked",D:"will have worked"},ex:"'By + future time' = future perfect: will have + past participle."},
+  {cat:"Reading",lvl:2,q:"'The project is on track.' means:",c:"D",ch:{A:"There are delays",B:"Cancelled",C:"Over budget",D:"Progressing as planned"},ex:"'On track' = everything is progressing according to plan."},
+  {cat:"Grammar",lvl:3,q:"Hardly ___ she sat down when the phone rang.",c:"A",ch:{A:"had",B:"has",C:"did",D:"was"},ex:"'Hardly had + subject + past participle… when' = inversion for near-simultaneous events."},
+  {cat:"Grammar",lvl:3,q:"It is essential that every employee ___ the procedure.",c:"B",ch:{A:"follows",B:"follow",C:"will follow",D:"is following"},ex:"After 'it is essential that', the subjunctive uses the base verb without inflection."},
+  {cat:"Vocabulary",lvl:3,q:"'Arbitration' is:",c:"A",ch:{A:"Dispute resolution outside courts",B:"A type of fine",C:"A takeover strategy",D:"An internal audit"},ex:"Arbitration = an independent third party makes a binding decision for both sides."},
+  {cat:"Business English",lvl:3,q:"'To table' an issue in British English means:",c:"B",ch:{A:"Remove from agenda",B:"Bring it up for discussion",C:"File it for later",D:"Reject it"},ex:"In British English, 'to table' = bring forward for discussion (opposite of American English)."},
+  {cat:"Reading",lvl:3,q:"'The terms are non-negotiable.' means:",c:"A",ch:{A:"Conditions cannot be changed",B:"Negotiation is encouraged",C:"Contract not ready",D:"Price may vary"},ex:"'Non-negotiable' = the conditions are fixed. No modifications will be accepted."},
+];
+
+const CHILD_QCM=[
+  {cat:"Animals",lvl:1,q:"What animal says 'Woof'? 🐶",c:"A",ch:{A:"Dog",B:"Cat",C:"Bird",D:"Fish"},ex:"🐶 Dogs say WOOF! Chien in French. Do you have a dog? 🐾"},
+  {cat:"Colors",lvl:1,q:"What color is the sky? ☁️",c:"A",ch:{A:"Blue",B:"Red",C:"Green",D:"Pink"},ex:"☁️ The sky is BLUE! Bleu in French. Look up! 😊"},
+  {cat:"Numbers",lvl:1,q:"How many fingers on one hand? ✋",c:"C",ch:{A:"Three",B:"Four",C:"Five",D:"Six"},ex:"✋ FIVE fingers! Cinq in French! Count with me! 🌟"},
+  {cat:"Food",lvl:1,q:"What fruit is red? 🍎",c:"A",ch:{A:"Apple",B:"Banana",C:"Orange",D:"Grape"},ex:"🍎 An APPLE! Une pomme in French. Yummy! 😋"},
+  {cat:"Family",lvl:1,q:"What do you call your mum's mum? 👵",c:"C",ch:{A:"Aunt",B:"Sister",C:"Grandmother",D:"Cousin"},ex:"👵 Your GRANDMOTHER! Grand-mère in French. ❤️"},
+  {cat:"School",lvl:1,q:"What do you write with? ✏️",c:"B",ch:{A:"Spoon",B:"Pencil",C:"Fork",D:"Brush"},ex:"✏️ A PENCIL! Un crayon in French. 🖍️"},
+  {cat:"Body",lvl:1,q:"What do you see with? 👀",c:"C",ch:{A:"Nose",B:"Ears",C:"Eyes",D:"Mouth"},ex:"👀 Your EYES! Les yeux in French. What color are yours? 😊"},
+  {cat:"Animals",lvl:2,q:"Which animal has a very long neck? 🦒",c:"C",ch:{A:"Elephant",B:"Lion",C:"Giraffe",D:"Zebra"},ex:"🦒 A GIRAFFE! It eats leaves from very tall trees! 🌳"},
+  {cat:"Colors",lvl:2,q:"Mix blue and yellow — what do you get? 🎨",c:"D",ch:{A:"Orange",B:"Purple",C:"Pink",D:"Green"},ex:"🎨 Blue + Yellow = GREEN! Try it with paint! 🖌️"},
+  {cat:"School",lvl:2,q:"Where do you find books at school? 📚",c:"B",ch:{A:"Gym",B:"Library",C:"Canteen",D:"Playground"},ex:"📚 The LIBRARY! La bibliothèque. Do you like reading? 📖"},
+  {cat:"Sports",lvl:2,q:"Which sport uses a round ball and a goal? ⚽",c:"A",ch:{A:"Football",B:"Tennis",C:"Basketball",D:"Rugby"},ex:"⚽ FOOTBALL! Do you play football? 🥅"},
+  {cat:"Food",lvl:2,q:"Which meal do you eat in the morning? ☀️",c:"C",ch:{A:"Dinner",B:"Lunch",C:"Breakfast",D:"Supper"},ex:"☀️ BREAKFAST! Le petit-déjeuner. It gives you energy! 💪"},
+  {cat:"Animals",lvl:3,q:"Which animal is the fastest on land? 🏃",c:"A",ch:{A:"Cheetah",B:"Lion",C:"Horse",D:"Dog"},ex:"🐆 The CHEETAH runs up to 120 km/h! Super fast! 💨"},
+  {cat:"Numbers",lvl:3,q:"What is 7 × 8? 🔢",c:"A",ch:{A:"Fifty-six",B:"Forty-eight",C:"Sixty-three",D:"Fifty-four"},ex:"🔢 7 × 8 = FIFTY-SIX (56)! Great maths! 💪🧠"},
+  {cat:"School",lvl:3,q:"Which subject teaches you about countries and maps? 🗺️",c:"B",ch:{A:"History",B:"Geography",C:"Science",D:"Art"},ex:"🗺️ GEOGRAPHY! La géographie. You learn about countries and rivers! 🌍"},
+];
+
+const COLORS=["#1D9E75","#185FA5","#D85A30","#7F77DD","#BA7517","#0F6E56","#E24B4A","#888780"];
+const AVATARS=["🧑","👩","👧","👦","👴","👵","🧒","🙋"];
+const CAT_COLORS={Grammar:"#185FA5",Vocabulary:"#1D9E75","Verb Tenses":"#7F77DD",Prepositions:"#D85A30","Business English":"#BA7517",Reading:"#0F6E56",Animals:"#1D9E75",Colors:"#D85A30",School:"#185FA5",Body:"#7F77DD",Food:"#BA7517",Family:"#E24B4A",Sports:"#0F6E56",Numbers:"#888780"};
+const CHILD_TOPICS=["🐶 Animals","🎨 Colors","🏫 My school","👨‍👩‍👧 My family","🍕 Food","⚽ Sports"];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let profiles=[],activeProfile=null,stats={xp:0,streak:0,lastDate:null,grammar:0,vocabulary:0,fluency:0,errors:[],sessions:0,qcmCorrect:0,qcmTotal:0};
+let voices=[],selVoice=null,speechRate=0.92;
+let recognition=null,isListening=false,currentTranscript="";
+let messages=[],qDeck=[],qIdx=0,qRevealed=false,qSelected=null,qStreak=0,qSession={c:0,t:0};
+let forcedLevel=null,qFilter="All",activeTab="chat";
+let avCtx=null,avFrame=0,avT=0,avRaf=null,avStatus="idle";
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch{return def;}}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.onload=()=>{
+  profiles=load("pj_profiles",[]);
+  speechRate=load("pj_rate",0.92);
+  renderProfileScreen();
+  const synth=window.speechSynthesis;
+  const loadV=()=>{voices=synth.getVoices().filter(v=>v.lang.startsWith("en"));if(!selVoice&&voices.length){selVoice=["Daniel","Google UK English Male","Alex"].map(n=>voices.find(v=>v.name.includes(n))).find(Boolean)||voices[0];}};
+  loadV();synth.onvoiceschanged=loadV;
+};
+
+// ─── PROFILE SCREEN ───────────────────────────────────────────────────────────
+function renderProfileScreen(){
+  const list=document.getElementById("profile-list");
+  list.innerHTML="";
+  profiles.forEach(p=>{
+    const card=document.createElement("div");card.className="profile-card";card.style.setProperty("--color",p.color);
+    card.innerHTML=`<div class="profile-avatar" style="background:${p.color}22">${p.avatar}</div>
+      <div class="profile-info"><div class="profile-name">${p.name}</div><div class="profile-sub">${p.age<13?"Junior 🌟":"Adult"} · ${p.age} ans</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <button class="profile-play" style="background:${p.color}" onclick="event.stopPropagation();selectProfile(${p.id})">▶</button>
+        <button class="profile-del" onclick="event.stopPropagation();deleteProfile(${p.id})">✕</button>
+      </div>`;
+    card.onclick=()=>selectProfile(p.id);
+    list.appendChild(card);
+  });
+  // Add button
+  const addBtn=document.createElement("button");addBtn.className="add-btn";addBtn.innerHTML=`<span style="font-size:24px">➕</span> Add a profile`;
+  addBtn.onclick=showCreateForm;list.appendChild(addBtn);
+}
+
+function showCreateForm(){
+  const list=document.getElementById("profile-list");
+  const form=document.createElement("div");form.className="form-card";form.id="create-form";
+  let selAv=AVATARS[0],selCol=COLORS[0];
+  form.innerHTML=`<h3>New profile</h3>
+    <input class="form-input" id="f-name" placeholder="First name"/>
+    <input class="form-input" id="f-age" placeholder="Age" type="number" min="4" max="99"/>
+    <div><div style="font-size:12px;color:#888;margin-bottom:6px">Avatar</div>
+      <div class="avatar-grid">${AVATARS.map(a=>`<button class="avatar-btn${a===selAv?" sel":""}" onclick="pickAv('${a}',this)">${a}</button>`).join("")}</div></div>
+    <div><div style="font-size:12px;color:#888;margin-bottom:6px">Color</div>
+      <div class="color-grid">${COLORS.map(c=>`<button class="color-btn${c===selCol?" sel":""}" style="background:${c}" onclick="pickCol('${c}',this)"></button>`).join("")}</div></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="this.closest('#create-form').remove()">Cancel</button>
+      <button class="btn-create" onclick="createProfile()">Create ✓</button>
+    </div>`;
+  list.appendChild(form);
+}
+
+function pickAv(av,btn){document.querySelectorAll(".avatar-btn").forEach(b=>b.classList.remove("sel"));btn.classList.add("sel");}
+function pickCol(col,btn){document.querySelectorAll(".color-btn").forEach(b=>b.classList.remove("sel"));btn.classList.add("sel");}
+
+function createProfile(){
+  const name=document.getElementById("f-name").value.trim();
+  const age=parseInt(document.getElementById("f-age").value)||10;
+  if(!name)return;
+  const av=document.querySelector(".avatar-btn.sel")?.textContent||AVATARS[0];
+  const col=document.querySelector(".color-btn.sel")?.style.background||COLORS[0];
+  const p={id:Date.now(),name,age,avatar:av,color:col};
+  profiles.push(p);save("pj_profiles",profiles);renderProfileScreen();
+}
+
+function deleteProfile(id){profiles=profiles.filter(p=>p.id!==id);save("pj_profiles",profiles);renderProfileScreen();}
+
+// ─── SELECT PROFILE & LAUNCH APP ─────────────────────────────────────────────
+function selectProfile(id){
+  activeProfile=profiles.find(p=>p.id===id);
+  if(!activeProfile)return;
+  stats=load(`pj_stats_${id}`,{xp:0,streak:0,lastDate:null,grammar:0,vocabulary:0,fluency:0,errors:[],sessions:0,qcmCorrect:0,qcmTotal:0});
+  document.getElementById("profile-screen").style.display="none";
+  document.getElementById("main-app").style.display="flex";
+  document.getElementById("main-app").style.flexDirection="column";
+  const isChild=activeProfile.age<13;
+  document.documentElement.style.setProperty("--accent",activeProfile.color);
+  // Header
+  document.querySelector(".back-btn").textContent=activeProfile.avatar;
+  document.getElementById("h-name").textContent=activeProfile.name;
+  updateBadge();
+  // Tabs
+  const tabDefs=isChild?[{id:"chat",icon:"💬"},{id:"qcm",icon:"🎓"},{id:"progress",icon:"⭐"}]:[{id:"chat",icon:"💬"},{id:"qcm",icon:"🎓"},{id:"progress",icon:"📊"},{id:"voice",icon:"🔊"}];
+  const tabsEl=document.getElementById("tabs");tabsEl.innerHTML="";
+  tabDefs.forEach(t=>{const btn=document.createElement("button");btn.className="tab-btn"+(t.id==="chat"?" active":"");btn.textContent=t.icon;btn.onclick=()=>switchTab(t.id);tabsEl.appendChild(btn);});
+  switchTab("chat");
+  // Init chat
+  const greeting=isChild?`Hello ${activeProfile.name}! 👋 I'm Professor James! So happy to meet you! 🌟 How are you? Do you have a favourite animal? 🐶`:`Hello ${activeProfile.name}! I'm Professor James. What would you like to work on today?`;
+  messages=[{role:"assistant",content:greeting}];
+  renderChat();
+}
+
+function goBack(){
+  stopListening();window.speechSynthesis.cancel();
+  if(avRaf)cancelAnimationFrame(avRaf);
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("profile-screen").style.display="flex";
+  document.getElementById("profile-screen").style.flexDirection="column";
+  renderProfileScreen();
+}
+
+function updateBadge(){
+  const isChild=activeProfile.age<13;
+  const tier=getTier(stats.xp,isChild);
+  const badge=document.getElementById("h-badge");
+  badge.textContent=tier.label;badge.style.background=activeProfile.color;
+}
+
+function saveStats(){save(`pj_stats_${activeProfile.id}`,stats);}
+
+function addXP(amount){
+  const isChild=activeProfile.age<13;
+  const prevTier=getTier(stats.xp,isChild);
+  stats.xp+=amount;
+  const today=new Date().toDateString();
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  stats.streak=stats.lastDate===today?stats.streak:stats.lastDate===yesterday?stats.streak+1:1;
+  if(stats.lastDate!==today)stats.sessions++;
+  stats.lastDate=today;
+  saveStats();updateBadge();
+  showXPAnim(`+${amount} XP`);
+  const newTier=getTier(stats.xp,isChild);
+  if(newTier.lvl>prevTier.lvl)showLevelUp(newTier);
+}
+
+function showXPAnim(text){
+  const el=document.getElementById("xp-anim");
+  el.textContent=text;el.style.display="block";
+  el.style.animation="none";void el.offsetWidth;el.style.animation="fadeup 2s forwards";
+  setTimeout(()=>el.style.display="none",2000);
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────────
+function switchTab(id){
+  activeTab=id;
+  ["chat","qcm","progress","voice"].forEach(t=>{const el=document.getElementById("tab-"+t);if(el)el.style.display="none";});
+  document.querySelectorAll(".tab-btn").forEach((b,i)=>{const tabs=document.getElementById("tabs").querySelectorAll(".tab-btn");tabs[i]&&tabs[i].classList.remove("active");});
+  const el=document.getElementById("tab-"+id);if(el){el.style.display=id==="chat"?"flex":"block";if(id==="chat")el.style.flexDirection="column";}
+  if(id==="qcm")el.style.display="flex",el.style.flexDirection="column";
+  document.querySelectorAll(".tab-btn").forEach(b=>{if(b.textContent===({chat:"💬",qcm:"🎓",progress:"📊",voice:"🔊",}[id]||({chat:"💬",qcm:"🎓",progress:"⭐"}[id])))b.classList.add("active");});
+  if(id==="chat")renderChat();
+  if(id==="qcm")renderQCM();
+  if(id==="progress")renderProgress();
+  if(id==="voice")renderVoice();
+}
+
+// ─── AVATAR CANVAS ────────────────────────────────────────────────────────────
+function startAvatar(canvasId,status){
+  const canvas=document.getElementById(canvasId);if(!canvas)return;
+  avCtx=canvas.getContext("2d");if(avRaf)cancelAnimationFrame(avRaf);
+  avStatus=status||"idle";
+  const col=activeProfile?.color||"#1D9E75";
+  const isChild=activeProfile?.age<13;
+  function draw(){
+    avT+=0.07;const t=avT;const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2-8;
+    avCtx.clearRect(0,0,W,H);
+    if(avStatus==="speaking"||avStatus==="listening"){const g=0.45+0.35*Math.sin(t*2.5);avCtx.save();avCtx.globalAlpha=g;avCtx.beginPath();avCtx.arc(cx,cy,58,0,Math.PI*2);avCtx.strokeStyle=col;avCtx.lineWidth=4;avCtx.stroke();avCtx.restore();}
+    if(isChild&&(avStatus==="speaking"||avStatus==="idle")){[[cx-45,cy-50],[cx+45,cy-50],[cx,cy-65]].forEach(([sx,sy],i)=>{const p=0.6+0.4*Math.sin(t*2+i);avCtx.save();avCtx.globalAlpha=p;avCtx.fillStyle="#EF9F27";avCtx.font="14px serif";avCtx.fillText("⭐",sx-7,sy+7);avCtx.restore();});}
+    avCtx.beginPath();avCtx.arc(cx,cy,48,0,Math.PI*2);avCtx.fillStyle="#F5D5B0";avCtx.fill();avCtx.strokeStyle="#E8B880";avCtx.lineWidth=1.5;avCtx.stroke();
+    avCtx.beginPath();avCtx.arc(cx,cy-8,48,Math.PI*1.15,Math.PI*1.85);avCtx.fillStyle="#5C3A1E";avCtx.fill();avCtx.beginPath();avCtx.arc(cx,cy,48,Math.PI*1.1,Math.PI*1.9);avCtx.fillStyle="#5C3A1E";avCtx.fill();
+    avCtx.strokeStyle="#3C2A1A";avCtx.lineWidth=1.8;avCtx.beginPath();avCtx.arc(cx-14,cy-4,10,0,Math.PI*2);avCtx.stroke();avCtx.beginPath();avCtx.arc(cx+14,cy-4,10,0,Math.PI*2);avCtx.stroke();avCtx.beginPath();avCtx.moveTo(cx-4,cy-4);avCtx.lineTo(cx+4,cy-4);avCtx.stroke();avCtx.beginPath();avCtx.moveTo(cx-24,cy-4);avCtx.lineTo(cx-38,cy-6);avCtx.stroke();avCtx.beginPath();avCtx.moveTo(cx+24,cy-4);avCtx.lineTo(cx+38,cy-6);avCtx.stroke();
+    avFrame++;const blink=avFrame%140<5;avCtx.fillStyle="#2C1A0E";
+    if(blink){avCtx.fillRect(cx-17,cy-4,6,1.5);avCtx.fillRect(cx+11,cy-4,6,1.5);}else{avCtx.beginPath();avCtx.arc(cx-14,cy-4,3.5,0,Math.PI*2);avCtx.fill();avCtx.beginPath();avCtx.arc(cx+14,cy-4,3.5,0,Math.PI*2);avCtx.fill();avCtx.fillStyle="#fff";avCtx.beginPath();avCtx.arc(cx-13,cy-5,1.2,0,Math.PI*2);avCtx.fill();avCtx.beginPath();avCtx.arc(cx+15,cy-5,1.2,0,Math.PI*2);avCtx.fill();}
+    avCtx.strokeStyle="#8B4513";avCtx.lineWidth=2;avCtx.lineCap="round";
+    if(avStatus==="speaking"){const o=3+4*Math.abs(Math.sin(t*6));avCtx.beginPath();avCtx.ellipse(cx,cy+18,10,o,0,0,Math.PI*2);avCtx.fillStyle="#5C1A0E";avCtx.fill();avCtx.stroke();}else if(avStatus==="thinking"){avCtx.beginPath();avCtx.moveTo(cx-8,cy+18);avCtx.bezierCurveTo(cx-4,cy+16,cx+4,cy+16,cx+8,cy+18);avCtx.stroke();}else{avCtx.beginPath();avCtx.moveTo(cx-10,cy+16);avCtx.bezierCurveTo(cx-4,cy+22,cx+4,cy+22,cx+10,cy+16);avCtx.stroke();}
+    avCtx.fillStyle=col;avCtx.beginPath();avCtx.moveTo(cx-6,cy+48);avCtx.lineTo(cx,cy+62);avCtx.lineTo(cx+6,cy+48);avCtx.closePath();avCtx.fill();avCtx.fillStyle="#F0F0F0";avCtx.beginPath();avCtx.arc(cx,cy+46,14,0,Math.PI);avCtx.fill();
+    avRaf=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function setAvatarStatus(s){avStatus=s;}
+
+// ─── WAVE BAR ─────────────────────────────────────────────────────────────────
+function updateWave(status){
+  const col=activeProfile?.color||"#1D9E75";
+  document.querySelectorAll("#wave-bar div").forEach((d,i)=>{
+    if(status==="listening"||status==="speaking"){d.style.background=col;d.style.animation=`wave 0.8s ease-in-out ${i*0.1}s infinite alternate`;}
+    else{d.style.background="#ddd";d.style.animation="none";d.style.height="6px";}
+  });
+}
+
+// ─── CHAT TAB ─────────────────────────────────────────────────────────────────
+function renderChat(){
+  const isChild=activeProfile.age<13;
+  const el=document.getElementById("tab-chat");
+  el.innerHTML=`
+    <div class="avatar-zone">
+      <canvas id="av" width="130" height="${isChild?160:140}"></canvas>
+      <div class="status-label" id="status-label">Tap to speak</div>
+      ${isChild?`<div class="topic-bar">${CHILD_TOPICS.slice(0,4).map(t=>`<button class="topic-btn" onclick="sendTopic('${t}')">${t}</button>`).join("")}</div>`:""}
+    </div>
+    <div class="messages" id="messages"></div>
+    <div id="error-bar" class="error-bar" style="display:none"></div>
+    <div class="text-input-bar">
+      <input class="text-input" id="text-input" placeholder="${isChild?"Type in English... 😊":"Type your message..."}" onkeydown="if(event.key==='Enter')sendText()"/>
+      <button class="send-btn" style="background:${activeProfile.color}" onclick="sendText()">➤</button>
+    </div>
+    <div class="mic-bar">
+      <button class="mic-btn" id="mic-btn" style="background:${activeProfile.color}" onclick="toggleMic()">🎤</button>
+    </div>`;
+  startAvatar("av","idle");
+  renderMessages();
+}
+
+function renderMessages(){
+  const el=document.getElementById("messages");if(!el)return;
+  el.innerHTML=messages.map(m=>`<div class="msg ${m.role==="user"?"user":"james"}" style="${m.role==="user"?`background:${activeProfile.color}`:""}">${escHtml(m.content)}</div>`).join("");
+  el.scrollTop=el.scrollHeight;
+}
+
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function sendTopic(t){const topic=t.split(" ").slice(1).join(" ");callAPI(`Let's talk about ${topic}!`);}
+
+function sendText(){
+  const inp=document.getElementById("text-input");if(!inp)return;
+  const text=inp.value.trim();if(!text)return;
+  inp.value="";callAPI(text);
+}
+
+function setStatus(s){
+  avStatus=s;setAvatarStatus(s);updateWave(s);
+  const isChild=activeProfile.age<13;
+  const labels={idle:isChild?"Tap to talk! 🎤":"Tap to speak",listening:isChild?"I'm listening! 👂":"Listening…",thinking:isChild?"Let me think... 🤔":"Thinking…",speaking:isChild?"James is talking! 🔊":"Speaking…"};
+  const lbl=document.getElementById("status-label");if(lbl)lbl.textContent=labels[s]||s;
+  const btn=document.getElementById("mic-btn");if(!btn)return;
+  const cols={idle:activeProfile.color,listening:"#D85A30",thinking:"#7F77DD",speaking:"#185FA5"};
+  btn.style.background=cols[s]||activeProfile.color;
+  btn.textContent=s==="thinking"?"⏳":s==="speaking"?"🔊":"🎤";
+  btn.disabled=(s==="thinking"||s==="speaking");
+  btn.className="mic-btn"+(s==="listening"?" listening":"");
+}
+
+function showError(msg){const el=document.getElementById("error-bar");if(el){el.textContent=msg;el.style.display=msg?"block":"none";}}
+
+// ─── SPEECH ───────────────────────────────────────────────────────────────────
+function toggleMic(){if(isListening)stopListening();else startListeningMic();}
+
+function startListeningMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showError("Microphone not supported. Please use the text input below.");return;}
+  window.speechSynthesis.cancel();showError("");currentTranscript="";
+  recognition=new SR();recognition.lang="en-US";recognition.continuous=false;recognition.interimResults=true;
+  recognition.onstart=()=>{isListening=true;setStatus("listening");};
+  recognition.onresult=e=>{currentTranscript=Array.from(e.results).map(r=>r[0].transcript).join("");};
+  recognition.onend=()=>{isListening=false;if(currentTranscript.trim())callAPI(currentTranscript.trim());else setStatus("idle");};
+  recognition.onerror=e=>{isListening=false;if(e.error!=="no-speech")showError("Mic error: "+e.error+" — Please use the text input instead.");setStatus("idle");};
+  try{recognition.start();}catch(e){showError("Could not start microphone. Use text input instead.");}
+}
+
+function stopListening(){if(recognition)try{recognition.stop();}catch{}isListening=false;}
+
+function speak(text){
+  return new Promise(resolve=>{
+    window.speechSynthesis.cancel();
+    const clean=text.replace(/📝 Note:|✅/g,"").replace(/\n/g," ");
+    const utt=new SpeechSynthesisUtterance(clean);
+    if(selVoice)utt.voice=selVoice;
+    utt.rate=activeProfile.age<13?0.82:speechRate;
+    utt.onend=resolve;utt.onerror=resolve;
+    window.speechSynthesis.speak(utt);
+  });
+}
+
+// ─── API CALL ─────────────────────────────────────────────────────────────────
+function parseEval(t){const m=t.match(/<eval>([\s\S]*?)<\/eval>/);if(!m)return null;try{return JSON.parse(m[1]);}catch{return null;}}
+function stripEval(t){return t.replace(/<eval>[\s\S]*?<\/eval>/,"").trim();}
+
+async function callAPI(userText){
+  setStatus("thinking");
+  messages.push({role:"user",content:userText});
+  renderMessages();
+  const isChild=activeProfile.age<13;
+  const tier=getTier(stats.xp,isChild);
+  const sysPrompt=(isChild?CHILD_PROMPT:ADULT_PROMPT)+(!isChild?`\nStudent level: ${tier.label}. Adjust vocabulary accordingly.`:"");
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sysPrompt,messages:messages.map(m=>({role:m.role,content:m.content}))})});
+    const data=await res.json();
+    const raw=data.content?.[0]?.text||"Sorry, I didn't catch that.";
+    const evalData=parseEval(raw);const clean=stripEval(raw);
+    messages.push({role:"assistant",content:clean});
+    if(evalData){if(evalData.grammar)stats.grammar+=evalData.grammar;if(evalData.vocabulary)stats.vocabulary+=evalData.vocabulary;if(evalData.fluency)stats.fluency+=evalData.fluency;if(evalData.errors?.length){stats.errors=[...stats.errors,...evalData.errors].slice(-30);}}
+    const noErrors=!evalData?.errors?.length;
+    addXP(10+(noErrors?5:0));
+    saveStats();renderMessages();
+    setStatus("speaking");await speak(clean);setStatus("idle");
+  }catch(e){showError("Connection error. Please try again.");setStatus("idle");messages.pop();renderMessages();}
+}
+
+// ─── QCM TAB ─────────────────────────────────────────────────────────────────
+function getActiveTier(){
+  const isChild=activeProfile.age<13;
+  const auto=getTier(stats.xp,isChild);
+  if(forcedLevel===null)return auto;
+  const t=isChild?CHILD_T:ADULT_T;
+  return t.find(x=>x.lvl===forcedLevel)||auto;
+}
+
+function buildDeck(){
+  const bank=activeProfile.age<13?CHILD_QCM:ADULT_QCM;
+  const tier=getActiveTier();
+  let pool=bank.filter(q=>q.lvl===tier.lvl);
+  if(qFilter!=="All")pool=pool.filter(q=>q.cat===qFilter);
+  if(!pool.length)pool=bank.filter(q=>q.lvl===tier.lvl);
+  qDeck=pool.sort(()=>Math.random()-0.5);qIdx=0;
+}
+
+function renderQCM(){
+  const isChild=activeProfile.age<13;
+  const bank=activeProfile.age<13?CHILD_QCM:ADULT_QCM;
+  const thresholds=isChild?CHILD_T:ADULT_T;
+  const activeTier=getActiveTier();
+  const autoTier=getTier(stats.xp,isChild);
+  const cats=["All",...new Set(bank.filter(q=>q.lvl===activeTier.lvl).map(q=>q.cat))];
+  if(!qDeck.length)buildDeck();
+  const q=qDeck[qIdx];
+  const catColor=CAT_COLORS[q?.cat]||activeProfile.color;
+
+  const el=document.getElementById("tab-qcm");
+  el.innerHTML=`
+    <div id="confetti-zone" class="confetti-container"></div>
+    <div id="levelup-zone"></div>
+    <div class="qcm-header">
+      <div class="qcm-score-row">
+        <span class="qcm-score">Score: <strong>${qSession.c}/${qSession.t}</strong></span>
+        ${qStreak>=2?`<span class="qcm-streak">🔥 ${qStreak} in a row!</span>`:""}
+        <span class="qcm-score">${bank.filter(q=>q.lvl===activeTier.lvl).length} Qs</span>
+      </div>
+      <div class="level-row">
+        <span style="font-size:11px;color:#aaa;align-self:center;flex-shrink:0">Level:</span>
+        ${thresholds.map(t=>{
+          const isAuto=forcedLevel===null&&t.lvl===autoTier.lvl;
+          const isForced=forcedLevel===t.lvl;
+          const active=isAuto||isForced;
+          return`<button class="level-pill${active?" active":""}" style="${active?`background:${activeProfile.color};border-color:${activeProfile.color};color:#fff`:""}" onclick="setLevel(${t.lvl})">${t.label}${isAuto?" (auto)":""}</button>`;
+        }).join("")}
+      </div>
+      <div class="cat-row">
+        ${cats.map(cat=>`<button class="cat-pill${qFilter===cat?" active":""}" style="${qFilter===cat?`background:${CAT_COLORS[cat]||activeProfile.color};color:#fff`:""}" onclick="setCat('${cat}')">${cat}</button>`).join("")}
+      </div>
+    </div>
+    <div class="qcm-body">
+      <div><span class="q-cat-badge" style="background:${catColor}">${q?.cat}</span><span class="q-tier-label">${activeTier.label}</span></div>
+      <div class="q-text">${q?.q||""}</div>
+      ${q?Object.entries(q.ch).map(([k,v])=>{
+        let cls="choice-btn";
+        if(qRevealed){if(k===q.c)cls+=" correct";else if(k===qSelected&&k!==q.c)cls+=" wrong";else cls+=" faded";}
+        return`<button class="${cls}" onclick="answerQ('${k}')">${k}. ${v}${qRevealed&&k===q.c?(isChild?" ⭐":" ✓"):""}${qRevealed&&k===qSelected&&k!==q.c?" ✗":""}</button>`;
+      }).join(""):""} 
+      ${qRevealed?`<div class="explanation"><h4>${isChild?"💡 Did you know?":"📖 Explanation"}</h4><p>${q?.ex||""}</p></div>`:""}
+      ${qRevealed?`<button class="next-btn" style="background:${activeProfile.color}" onclick="nextQ()">${isChild?"Next question! ➡️":"Next question →"}</button>`:""}
+    </div>`;
+}
+
+function setLevel(lvl){
+  const isChild=activeProfile.age<13;
+  const autoTier=getTier(stats.xp,isChild);
+  forcedLevel=(forcedLevel===lvl||lvl===autoTier.lvl&&forcedLevel===null)?null:lvl;
+  qDeck=[];qRevealed=false;qSelected=null;buildDeck();renderQCM();
+}
+
+function setCat(cat){qFilter=cat;qDeck=[];buildDeck();renderQCM();}
+
+function answerQ(key){
+  if(qRevealed)return;
+  qSelected=key;qRevealed=true;
+  const q=qDeck[qIdx];const correct=key===q.c;
+  if(correct)qStreak++;else qStreak=0;
+  qSession.c+=correct?1:0;qSession.t++;
+  stats.qcmCorrect+=correct?1:0;stats.qcmTotal++;
+  addXP(correct?15:5);
+  if(correct&&activeProfile.age<13)showConfetti();
+  const msg=correct?(activeProfile.age<13?"Excellent! Well done! ⭐":"Correct! Well done."):q.ex;
+  speak(msg);
+  renderQCM();
+}
+
+function nextQ(){qIdx=(qIdx+1)%qDeck.length;qRevealed=false;qSelected=null;renderQCM();}
+
+function showConfetti(){
+  const zone=document.getElementById("confetti-zone");if(!zone)return;
+  zone.innerHTML=Array.from({length:18},(_,i)=>{
+    const col=["#EF9F27","#1D9E75","#D85A30","#7F77DD","#185FA5"][i%5];
+    const x=Math.random()*100;const delay=Math.random()*0.5;
+    return`<div class="confetti-piece" style="left:${x}%;background:${col};animation-delay:${delay}s"></div>`;
+  }).join("");
+  setTimeout(()=>{if(zone)zone.innerHTML="";},1500);
+}
+
+function showLevelUp(tier){
+  const zone=document.getElementById("levelup-zone");if(!zone)return;
+  zone.innerHTML=`<div class="levelup-banner" style="background:linear-gradient(135deg,#EF9F27,${activeProfile.color})">
+    <span style="font-size:28px">🎉</span>
+    <div class="lu-text"><h3>Level up! ${tier.label}!</h3><p>New harder questions unlocked!</p></div>
+  </div>`;
+  setTimeout(()=>{if(zone)zone.innerHTML="";},3500);
+}
+
+// ─── PROGRESS TAB ─────────────────────────────────────────────────────────────
+function renderProgress(){
+  const isChild=activeProfile.age<13;
+  const thresholds=isChild?CHILD_T:ADULT_T;
+  const currentTier=getTier(stats.xp,isChild);
+  const nextTier=thresholds.find(t=>t.lvl>currentTier.lvl);
+  const xpInTier=stats.xp-currentTier.xpMin;
+  const xpNeeded=nextTier?nextTier.xpMin-currentTier.xpMin:stats.xp||1;
+  const pct=nextTier?Math.min(100,Math.round(xpInTier/xpNeeded*100)):100;
+  const el=document.getElementById("tab-progress");
+  el.innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">🔥 Streak</div><div class="stat-value" style="color:#D85A30">${stats.streak} days</div></div>
+      <div class="stat-card"><div class="stat-label">⚡ XP</div><div class="stat-value" style="color:#7F77DD">${stats.xp}</div></div>
+      <div class="stat-card"><div class="stat-label">📚 Sessions</div><div class="stat-value" style="color:#185FA5">${stats.sessions}</div></div>
+      <div class="stat-card"><div class="stat-label">✅ QCM</div><div class="stat-value" style="color:${activeProfile.color}">${stats.qcmCorrect}/${stats.qcmTotal}</div></div>
+    </div>
+    <div class="section-card">
+      <h3>Your learning path</h3>
+      ${thresholds.map(t=>{
+        const done=stats.xp>=t.xpMin;const active=currentTier.lvl===t.lvl;
+        return`<div class="road-item">
+          <div class="road-circle${done?" done":""}" style="${done?`background:${activeProfile.color};border-color:${activeProfile.color}`:""}">
+            ${done?"✓":t.lvl}
+          </div>
+          <div class="road-label"><strong>${t.label}</strong><span>${t.xpMin} XP${t.xpMax!==Infinity?" → "+t.xpMax+" XP":""}</span></div>
+          ${active?`<span class="here-badge" style="background:${activeProfile.color}">You are here</span>`:""}
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="font-size:13px">${currentTier.label}</strong>
+        ${nextTier?`<span style="font-size:12px;color:#aaa">${nextTier.xpMin-stats.xp} XP to ${nextTier.label}</span>`:""}
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" style="width:${pct}%;background:${activeProfile.color}"></div></div>
+      <div class="xp-bar-label">${pct}%</div>
+    </div>
+    ${!isChild&&stats.errors?.length?`
+    <div class="section-card">
+      <h3>📝 Recent corrections</h3>
+      ${stats.errors.slice(-5).reverse().map(e=>`
+        <div class="correction-item">
+          <div class="corr-row">
+            <span class="corr-wrong">${e.wrong||""}</span>
+            <span style="color:#aaa;font-size:12px">→</span>
+            <span class="corr-right">${e.correct||""}</span>
+          </div>
+          ${e.tip?`<div class="corr-tip">${e.tip}</div>`:""}
+        </div>`).join("")}
+    </div>`:""}`;
+}
+
+// ─── VOICE TAB ────────────────────────────────────────────────────────────────
+function renderVoice(){
+  if(activeProfile.age<13)return;
+  const el=document.getElementById("tab-voice");
+  el.innerHTML=`
+    <div class="section-card">
+      <h3>🎚 Speaking speed</h3>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <span style="font-size:12px;color:#888;min-width:28px">0.6×</span>
+        <input type="range" min="0.6" max="1.4" step="0.1" value="${speechRate}" oninput="setRate(parseFloat(this.value))"/>
+        <span style="font-size:12px;color:#888;min-width:28px">1.4×</span>
+      </div>
+      <div style="text-align:center;font-size:13px;font-weight:600;color:#185FA5;margin-top:6px" id="rate-display">${speechRate.toFixed(1)}×</div>
+      <button onclick="speak('Hello! I am Professor James. How does my voice sound to you?')" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;cursor:pointer;background:#f8f8f8;border:1px solid #eee;font-size:13px">🔊 Test this voice</button>
+    </div>
+    <div class="section-card">
+      <h3>English voices</h3>
+      <div class="voice-list">
+        ${voices.slice(0,8).map(v=>{
+          const sel=selVoice?.name===v.name;
+          const acc=v.lang.startsWith("en-GB")?"🇬🇧":v.lang.startsWith("en-US")?"🇺🇸":v.lang.startsWith("en-AU")?"🇦🇺":"🌐";
+          return`<div class="voice-item${sel?" sel":""}" onclick="setVoice('${v.name}')">
+            <div><div class="voice-name">${v.name}</div><div class="voice-lang">${acc} ${v.lang}</div></div>
+            ${sel?`<span class="voice-check">✓</span>`:""}
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
+function setRate(r){speechRate=r;save("pj_rate",r);const d=document.getElementById("rate-display");if(d)d.textContent=r.toFixed(1)+"×";}
+function setVoice(name){selVoice=voices.find(v=>v.name===name)||selVoice;renderVoice();}
+</script>
+</body>
+</html>
